@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #101a15;
+  color: #e8e4c9;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; min-width: 320px; min-height: 100%; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0%, #263a2b 0%, #101a15 65%);
+}
+#app { width: min(1120px, 100% - 40px); margin: 0 auto; padding: 28px 0; }
+.site-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.brand-mark {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border: 1px solid #8caa70; color: #c7d8a4; font: 700 17px monospace;
+  background: #203629;
+}
+.eyebrow { margin: 0 0 3px; color: #9caf91; font: 10px monospace; letter-spacing: 2px; }
+h1 { margin: 0; font: 700 clamp(17px, 3vw, 25px) monospace; letter-spacing: 1px; }
+.build-tag { margin-left: auto; color: #a5b69b; font: 10px monospace; border: 1px solid #435c48; padding: 7px 9px; }
+#game-shell {
+  border: 1px solid #55704f; background: #17251d;
+  box-shadow: 0 20px 70px #0008;
+}
+#game-root { width: 100%; aspect-ratio: 16 / 10; }
+#game-root canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+.site-footer { display: flex; justify-content: space-between; gap: 12px; padding: 13px 2px; color: #829583; font: 10px monospace; letter-spacing: 1px; }
+@media (max-width: 600px) {
+  #app { width: calc(100% - 20px); padding-top: 14px; }
+  .build-tag { display: none; }
+  .site-footer { flex-direction: column; }
+}
