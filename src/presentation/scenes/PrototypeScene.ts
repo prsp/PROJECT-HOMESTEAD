@@ -9,7 +9,6 @@ export class PrototypeScene extends Phaser.Scene {
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private debugText!: Phaser.GameObjects.Text;
   private debugVisible = true;
-  private terrainGraphics!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super("PrototypeScene");
@@ -22,7 +21,7 @@ export class PrototypeScene extends Phaser.Scene {
 
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
-    this.terrainGraphics = this.add.graphics();
+
     this.drawTerrain(world.tiles);
 
     const obstacles = this.physics.add.staticGroup();
@@ -35,37 +34,43 @@ export class PrototypeScene extends Phaser.Scene {
 
     const spawnX = Math.floor(world.width / 2) * TILE_SIZE + TILE_SIZE / 2;
     const spawnY = Math.floor(world.height / 2) * TILE_SIZE + TILE_SIZE / 2;
-    this.player = this.physics.add.sprite(spawnX, spawnY, "__DEFAULT")
-      .setDisplaySize(20, 26)
-      .setTint(0xf1d28b)
+    // Use a generated texture rather than Phaser's internal default texture key.
+    const playerTexture = "__HOMESTEAD_PLAYER";
+    if (!this.textures.exists(playerTexture)) {
+      const graphics = this.make.graphics({ x: 0, y: 0 });
+      graphics.fillStyle(0xe8c987).fillRect(3, 1, 10, 7);
+      graphics.fillStyle(0x6e4933).fillRect(2, 8, 12, 11);
+      graphics.fillStyle(0x283b30).fillRect(3, 19, 4, 5).fillRect(9, 19, 4, 5);
+      graphics.generateTexture(playerTexture, 16, 24);
+      graphics.destroy();
+    }
+    this.player = this.physics.add.sprite(spawnX, spawnY, playerTexture)
+      .setDisplaySize(20, 30)
       .setCollideWorldBounds(true);
     this.player.setDepth(10);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    body.setSize(14, 18).setOffset(3, 6);
+    body.setSize(12, 18).setOffset(2, 4);
     this.physics.add.collider(this.player, obstacles);
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cursors = this.input.keyboard!.createCursorKeys();
-    this.keys = this.input.keyboard!.addKeys("W,A,S,D,F1") as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = this.input.keyboard!.addKeys("W,A,S,D") as Record<string, Phaser.Input.Keyboard.Key>;
 
     this.debugText = this.add.text(12, 12, "", {
       fontFamily: "monospace", fontSize: "12px", color: "#e8e4c9",
       backgroundColor: "#17251dcc", padding: { x: 8, y: 6 }
     }).setScrollFactor(0).setDepth(1000);
 
-    this.input.keyboard!.on("keydown-F1", () => {
-      this.debugVisible = !this.debugVisible;
-      this.debugText.setVisible(this.debugVisible);
-    });
+    this.input.keyboard!.on("keydown-F1", this.toggleDebug, this);
     this.add.text(12, 570, "WASD / ARROWS MOVE  ·  F1 DEBUG  ·  ESC MENU", {
       fontFamily: "monospace", fontSize: "11px", color: "#e8e4c9",
       backgroundColor: "#17251dcc", padding: { x: 7, y: 4 }
     }).setScrollFactor(0).setDepth(1000);
-    this.input.keyboard!.on("keydown-ESC", () => this.scene.start("MainMenuScene"));
+    this.input.keyboard!.on("keydown-ESC", this.returnToMenu, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.input.keyboard?.off("keydown-F1");
-      this.input.keyboard?.off("keydown-ESC");
+      this.input.keyboard?.off("keydown-F1", this.toggleDebug, this);
+      this.input.keyboard?.off("keydown-ESC", this.returnToMenu, this);
     });
 
     this.registry.set("worldSeed", world.seed);
@@ -97,6 +102,15 @@ export class PrototypeScene extends Phaser.Scene {
     }
   }
 
+  private toggleDebug(): void {
+    this.debugVisible = !this.debugVisible;
+    this.debugText.setVisible(this.debugVisible);
+  }
+
+  private returnToMenu(): void {
+    this.scene.start("MainMenuScene");
+  }
+
   private drawTerrain(tiles: Terrain[][]): void {
     const colors: Record<Terrain, number> = {
       grass: 0x527b4d,
@@ -104,8 +118,7 @@ export class PrototypeScene extends Phaser.Scene {
       water: 0x3e7180,
       tree: 0x527b4d
     };
-    const graphics = this.terrainGraphics;
-    graphics.clear();
+    const graphics = this.add.graphics();
     for (let y = 0; y < tiles.length; y += 1) {
       for (let x = 0; x < tiles[y]!.length; x += 1) {
         const terrain = tiles[y]![x]!;
